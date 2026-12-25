@@ -219,17 +219,6 @@
       animation: float-slow 20s ease-in-out infinite reverse;
     }
 
-    .bg-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 60px 60px;
-      mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
-      -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
-    }
-
     .bg-noise {
       position: absolute;
       inset: 0;
@@ -1041,13 +1030,11 @@
       align-items: flex-end;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
   <div class="bg-effects">
     <div class="bg-gradient-1"></div>
     <div class="bg-gradient-2"></div>
-    <div class="bg-grid"></div>
     <div class="bg-noise"></div>
     <canvas class="network-canvas" id="networkCanvas"></canvas>
   </div>
@@ -1674,107 +1661,7 @@
     contractAddressEl.addEventListener('click', copyToClipboard);
     setLanguage(currentLang);
 
-    // 波浪光球点阵动画（移植自 raqcoin.top，three.js 渲染，自动播放不跟随鼠标）
-    class NetworkEffect {
-      constructor(canvas) {
-        this.canvas = canvas;
-        this.animationId = null;
-        this.isVisible = true;
-        this.time = 0;
-        if (typeof THREE === 'undefined') return;
-        this.spacing = 110;
-        this.rows = 34;
-        this.cols = 50;
-        this.waveAmp = 24;
-        this.init();
-        window.addEventListener('resize', () => this.resize());
-        this.observer = new IntersectionObserver(([entry]) => {
-          this.isVisible = entry.isIntersecting;
-        }, { threshold: 0 });
-        this.observer.observe(this.canvas);
-        this.animate();
-      }
-
-      init() {
-        const w = this.canvas.clientWidth || window.innerWidth;
-        const h = this.canvas.clientHeight || window.innerHeight;
-        const bgColor = 0x000000;
-        this.scene = new THREE.Scene();
-        this.scene.fog = new THREE.Fog(bgColor, 1800, 9000);
-        this.camera = new THREE.PerspectiveCamera(58, w / h, 1, 10000);
-        this.camera.position.set(0, 340, 1180);
-        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-        this.renderer.setSize(w, h);
-        this.renderer.setClearColor(bgColor, 0);
-        this.geometry = new THREE.BufferGeometry();
-        const positions = [];
-        const colors = [];
-        for (let row = 0; row < this.rows; row++) {
-          for (let col = 0; col < this.cols; col++) {
-            positions.push(
-              row * this.spacing - this.rows * this.spacing / 2,
-              0,
-              col * this.spacing - this.cols * this.spacing / 2
-            );
-            colors.push(0.62, 0.76, 1.0);
-          }
-        }
-        this.geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        this.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-        this.material = new THREE.PointsMaterial({
-          size: 5.4,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.82,
-          sizeAttenuation: true
-        });
-        this.points = new THREE.Points(this.geometry, this.material);
-        this.scene.add(this.points);
-      }
-
-      resize() {
-        if (!this.renderer) return;
-        const w = this.canvas.clientWidth || window.innerWidth;
-        const h = this.canvas.clientHeight || window.innerHeight;
-        this.camera.aspect = w / h;
-        this.camera.updateProjectionMatrix();
-        this.renderer.setSize(w, h);
-      }
-
-      animate() {
-        this.animationId = requestAnimationFrame(() => this.animate());
-        if (!this.isVisible || !this.geometry) return;
-        const arr = this.geometry.attributes.position.array;
-        let idx = 0;
-        for (let row = 0; row < this.rows; row++) {
-          for (let col = 0; col < this.cols; col++) {
-            arr[idx * 3 + 1] =
-              Math.sin((row + this.time) * 0.28) * this.waveAmp +
-              Math.sin((col + this.time) * 0.42) * this.waveAmp;
-            idx++;
-          }
-        }
-        this.geometry.attributes.position.needsUpdate = true;
-        this.points.rotation.y += 0.0008;
-        this.camera.lookAt(this.scene.position);
-        this.renderer.render(this.scene, this.camera);
-        this.time += 0.06;
-      }
-
-      destroy() {
-        if (this.animationId) cancelAnimationFrame(this.animationId);
-        if (this.observer) this.observer.disconnect();
-        if (this.geometry) this.geometry.dispose();
-        if (this.material) this.material.dispose();
-        if (this.renderer) this.renderer.dispose();
-      }
-    }
-
-    const networkCanvas = document.getElementById('networkCanvas');
-    if (networkCanvas) {
-      new NetworkEffect(networkCanvas);
-    }
   </script>
+  <script src="js/network-map.js"></script>
 </body>
 </html>
